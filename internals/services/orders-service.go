@@ -39,3 +39,33 @@ func (s *OrderService) CreateOrderService(r *http.Request) (*modals.Orders, erro
 	return &order, nil
 
 }
+
+func (s *OrderService) GetOrders(r *http.Request) (*[]modals.Orders, error) {
+
+	order, err := s.Repo.GetOrders(r.Context())
+
+	if err != nil {
+		log.Println("err", err)
+		return nil, err
+	}
+
+	return &order, nil
+
+}
+
+func (s *OrderService) UpdateOrder(r *http.Request) (*modals.Orders, error) {
+	updateData := modals.Orders{}
+	err := json.NewDecoder(r.Body).Decode(&updateData)
+	if err != nil {
+		log.Println("err", err)
+		return nil, err
+	}
+
+	_, err = s.Repo.UpdateOrder(updateData, r.Context())
+	if err != nil {
+		log.Println("err", err)
+		return nil, err
+	}
+
+	return &updateData, nil
+}

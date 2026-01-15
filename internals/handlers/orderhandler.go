@@ -9,19 +9,41 @@ import (
 )
 
 func CreateOrder(w http.ResponseWriter, r *http.Request) {
-
 	repo := repositories.NewOrderRepository()
-
 	service := services.NewOrderService(repo)
 
-	// creation of order
-
 	order, err := service.CreateOrderService(r)
-
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 	responses.SendJSONResponse(w, http.StatusCreated, "Data added successfully", order)
+}
 
+// get orders
+
+func GetOrders(w http.ResponseWriter, r *http.Request) {
+	repo := repositories.NewOrderRepository()
+	service := services.NewOrderService(repo)
+
+	orders, err := service.GetOrders(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	responses.SendJSONResponse(w, http.StatusOK, "Data fetched successfully", orders)
+}
+
+func UpdateOrder(w http.ResponseWriter, r *http.Request) {
+	repo := repositories.NewOrderRepository()
+
+	service := services.NewOrderService(repo)
+	_, err := service.UpdateOrder(r)
+
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	responses.SendJSONResponse(w, http.StatusOK, "Data updated successfully", nil)
 }

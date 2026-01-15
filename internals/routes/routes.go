@@ -40,6 +40,14 @@ func SetupRoutes() {
 		switch r.Method {
 		case http.MethodPost:
 			handlers.CreateOrder(w, r)
+		case http.MethodGet:
+			handlers.GetOrders(w, r)
+		}
+	})
+	http.HandleFunc("/orders/update", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodPost:
+			handlers.UpdateOrder(w, r)
 		}
 	})
 

@@ -6,6 +6,7 @@ import (
 
 	"github.com/subhashcfa/config"
 	"github.com/subhashcfa/internals/modals"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -29,5 +30,33 @@ func (o *OrderRepository) CreateOrder(order modals.Orders, ctx context.Context) 
 	}
 
 	return orderData.InsertedID, nil
+
+}
+
+func (o *OrderRepository) GetOrders(ctx context.Context) ([]modals.Orders, error) {
+
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	cursor, err := o.Collection.Find(ctx, bson.M{})
+	if err != nil {
+		return nil, err
+	}
+	orders := []modals.Orders{}
+	cursor.All(ctx, &orders)
+
+	return orders, nil
+
+}
+
+func (o *OrderRepository) UpdateOrder(order modals.Orders, ctx context.Context) (interface{}, error) {
+
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	orderData, err := o.Collection.UpdateOne(ctx, bson.M{"_id": order.ID}, bson.M{"$set": order})
+	if err != nil {
+		return nil, err
+	}
+
+	return orderData, nil
 
 }

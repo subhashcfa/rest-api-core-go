@@ -14,7 +14,6 @@ var Client *mongo.Client
 func ConnectDb(url string) {
 	// Database connection logic will go here
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	log.Println("ctx----", ctx)
 	defer cancel()
 	client, err := mongo.Connect(ctx, options.Client().ApplyURI(url))
 	if err != nil {

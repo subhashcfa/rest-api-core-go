@@ -5,10 +5,10 @@ import (
 	"os"
 )
 
-type Config struct {
-	DatabaseURL string
-	Port        int
-}
+// type Config struct {
+// 	DatabaseURL string
+// 	Port        int
+// }
 
 type Configs struct {
 	DatabaseURL string
