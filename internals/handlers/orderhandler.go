@@ -1,0 +1,27 @@
+package handlers
+
+import (
+	"net/http"
+
+	"github.com/subhashcfa/internals/repositories"
+	"github.com/subhashcfa/internals/services"
+	responses "github.com/subhashcfa/internals/utils/response"
+)
+
+func CreateOrder(w http.ResponseWriter, r *http.Request) {
+
+	repo := repositories.NewOrderRepository()
+
+	service := services.NewOrderService(repo)
+
+	// creation of order
+
+	order, err := service.CreateOrderService(r)
+
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	responses.SendJSONResponse(w, http.StatusCreated, "Data added successfully", order)
+
+}

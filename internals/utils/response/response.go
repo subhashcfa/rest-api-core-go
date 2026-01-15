@@ -2,7 +2,6 @@ package responses
 
 import (
 	"encoding/json"
-	"log"
 	"net/http"
 )
 
@@ -38,7 +37,7 @@ func ErrorResponse(w http.ResponseWriter, statusCode int, data interface{}) {
 
 func SendJSONResponse(w http.ResponseWriter, statusCode int, message string, payload interface{}) {
 
-	log.Println("payload====", payload)
+	// log.Println("payload====", payload)
 	// Set the content type to JSON
 	w.Header().Set("Content-Type", "application/json")
 

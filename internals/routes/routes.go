@@ -28,4 +28,19 @@ func SetupRoutes() {
 		}
 	})
 
+	http.HandleFunc("/test-route", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodPost:
+			handlers.TestRoute(w, r)
+		}
+	})
+
+	// orders routes
+	http.HandleFunc("/orders", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodPost:
+			handlers.CreateOrder(w, r)
+		}
+	})
+
 }
