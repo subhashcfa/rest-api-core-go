@@ -47,3 +47,16 @@ func UpdateOrder(w http.ResponseWriter, r *http.Request) {
 
 	responses.SendJSONResponse(w, http.StatusOK, "Data updated successfully", nil)
 }
+
+// delete order api
+
+func DeleteOrder(w http.ResponseWriter, r *http.Request) {
+	repo := repositories.NewOrderRepository()
+	service := services.NewOrderService(repo)
+	_, err := service.DeleteOrder(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	responses.SendJSONResponse(w, http.StatusOK, "Data deleted successfully", nil)
+}

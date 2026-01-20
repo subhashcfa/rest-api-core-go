@@ -10,6 +10,7 @@ import (
 
 	"github.com/subhashcfa/config"
 	"github.com/subhashcfa/internals/modals"
+	"github.com/subhashcfa/internals/utils"
 	responses "github.com/subhashcfa/internals/utils/response"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -21,29 +22,54 @@ func CreateUser(w http.ResponseWriter, r *http.Request) {
 	err := json.NewDecoder(r.Body).Decode(&body)
 	if err != nil {
 		responses.ErrorResponse(w, http.StatusBadRequest, responses.GeneralError(fmt.Errorf("empty body")))
-		// http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return
 	}
-	collection := config.Client.Database("testdb").Collection("users") // it use in which collection we have to use to insert data
+
+	// DEBUG: Log the received data
+	fmt.Println("DEBUG - Received email:", body.Email)
+	fmt.Println("DEBUG - Received password (plain):", body.Password)
+	fmt.Println("DEBUG - Password length:", len(body.Password))
+
+	collection := config.Client.Database("testdb").Collection("users")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	saveData, error := collection.InsertOne(ctx, body)
-	if error != nil {
-		// http.Error(w, error.Error(), http.StatusInternalServerError)
+
+	// make hashed password
+	fmt.Println("body.Password", body.Password)
+	hash, err := utils.HashPassword(body.Password)
+	fmt.Println("hash-----", hash)
+	if err != nil {
 		responses.ErrorResponse(w, http.StatusBadRequest, responses.GeneralError(fmt.Errorf("empty body")))
 		return
 	}
+
+	body.Password = hash
+	saveData, error := collection.InsertOne(ctx, body)
+	if error != nil {
+		// fmt.Println("DEBUG - DB insertion error:", error)
+		responses.ErrorResponse(w, http.StatusBadRequest, responses.GeneralError(fmt.Errorf("empty body")))
+		return
+	}
+
 	slog.Info("user created successfully", slog.String("userId", fmt.Sprint(saveData.InsertedID)))
 	response := map[string]interface{}{
-		"id":    saveData.InsertedID,
-		"name":  body.Name,
-		"email": body.Email,
-		"age":   body.Age,
+		"id":       saveData.InsertedID,
+		"name":     body.Name,
+		"email":    body.Email,
+		"age":      body.Age,
+		"password": hash, // Include hash for verification
 	}
 	responses.SendJSONResponse(w, http.StatusCreated, "User created successfully", response)
 }
 
+// func Login(w http.ResponseWriter, r *http.Request) {
+
+// }
+
 func GetUser(w http.ResponseWriter, r *http.Request) {
+	user := r.Context().Value("user").(*utils.JwtPayload)
+
+	fmt.Println("user", user)
 
 	id := r.URL.Query().Get("id")
 	collection := config.Client.Database("testdb").Collection("users") // it use in which collection we have to use to insert data

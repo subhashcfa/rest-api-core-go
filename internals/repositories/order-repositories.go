@@ -7,6 +7,7 @@ import (
 	"github.com/subhashcfa/config"
 	"github.com/subhashcfa/internals/modals"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -58,5 +59,17 @@ func (o *OrderRepository) UpdateOrder(order modals.Orders, ctx context.Context) 
 	}
 
 	return orderData, nil
+
+}
+
+func (o *OrderRepository) DeleteOrder(id primitive.ObjectID, ctx context.Context) (*mongo.DeleteResult, error) {
+
+	ctx, cancal := context.WithTimeout(ctx, 5*time.Second)
+	defer cancal()
+	result, err := o.Collection.DeleteOne(ctx, bson.M{"id": id})
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
 
 }

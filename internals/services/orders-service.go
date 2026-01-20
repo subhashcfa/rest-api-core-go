@@ -2,12 +2,14 @@ package services
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 
 	"github.com/subhashcfa/internals/modals"
 	"github.com/subhashcfa/internals/repositories"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 type OrderService struct {
@@ -68,4 +70,20 @@ func (s *OrderService) UpdateOrder(r *http.Request) (*modals.Orders, error) {
 	}
 
 	return &updateData, nil
+}
+
+func (s *OrderService) DeleteOrder(r *http.Request) (*mongo.DeleteResult, error) {
+
+	id := r.URL.Query().Get("id")
+	orderId, err := primitive.ObjectIDFromHex(id)
+	if err != nil {
+		fmt.Println("error while parsing id")
+	}
+	result, err := s.Repo.DeleteOrder(orderId, r.Context())
+	if err != nil {
+		log.Println("err", err)
+		return nil, err
+	}
+	return result, nil
+
 }
